@@ -1,0 +1,53 @@
+name: Server integration
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - server: Emby
+            runner: ubuntu-24.04
+            image: emby/embyserver@sha256:338a17ad65a822f18d18574459046003a84d2fee82c2e234adf8645009238d0a
+          - server: Emby
+            runner: ubuntu-24.04-arm
+            image: emby/embyserver_arm64v8@sha256:22aeef01c017467c3e41d5f735bf93bff5745b54b7366b2df951d99efdf5f9da
+          - server: Jellyfin
+            runner: ubuntu-24.04
+            image: jellyfin/jellyfin@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
+          - server: Jellyfin
+            runner: ubuntu-24.04-arm
+            image: jellyfin/jellyfin@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
+    name: ${{ matrix.server }} on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      SERVER: ${{ matrix.server }}
+      IMAGE: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rewind-test-inputs
+      - name: Check packages and install media tools
+        run: |
+          (cd dist && sha256sum --check SHA256SUMS)
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg openssl
+      - name: Authentication, isolation and scheduling
+        run: python3 tests/docker.py "$SERVER" "$IMAGE"
+      - name: Upgrade and preserve settings and snapshots
+        run: |
+          export PREVIOUS_VERSION REWIND_VERSION
+          PREVIOUS_VERSION=$(cat previous/version.txt)
+          REWIND_VERSION=$(cat dist/version.txt)
+          python3 tests/upgrade.py "$SERVER" "$IMAGE" previous
+      - name: Playback Reporting, movie and TV metadata, TLS proxy and cache
+        run: python3 tests/integration.py "$SERVER" "$IMAGE"

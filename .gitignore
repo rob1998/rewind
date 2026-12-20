@@ -1,0 +1,36 @@
+# Build outputs, package rehearsal and downloaded release files
+**/bin/
+**/obj/
+node_modules/
+src/Web/app.js
+/dist/
+/previous/
+/release-assets/
+*.dll
+*.pdb
+*.zip
+
+# Local test data, server state and credentials
+/private/
+/backups/
+/demo/
+*.db*
+*.sqlite*
+*.log
+*.token
+*.pem
+*.key
+*.pfx
+.env*
+*.local
+*.user
+
+# Tools and editors
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.venv/
+.DS_Store
+.vscode/
+.idea/

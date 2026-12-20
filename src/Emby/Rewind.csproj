@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Core/*.cs" />
+    <EmbeddedResource Include="Settings.html;Settings.js" LogicalName="Rewind.%(Filename)%(Extension)" />
+    <PackageReference Include="System.Memory" Version="4.6.3" />
+    <PackageReference Include="MediaBrowser.Server.Core" Version="4.9.1.90" />
+    <EmbeddedResource Include="../Web/index.html;../Web/style.css;../Web/app.js" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="rewind-platform" content="Emby">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rewind • Your year in motion</title>
+    <link rel="stylesheet" href="style.css?v=8b53f11963749d" />
+  </head>
+  <body>
+    <div id="art" aria-hidden="true"></div>
+    <header>
+      <strong
+        ><svg viewBox="0 0 52 32">
+          <path fill="currentColor" d="M25 1v30L1 16zm25 0v30L26 16z" /></svg
+        >Rewind</strong
+      >
+      <div class="tools">
+        <button id="load" hidden>Close recap</button>
+        <button id="motion" aria-label="Pause motion"></button>
+        <button id="full" aria-label="Enter fullscreen"></button>
+      </div>
+    </header>
+    <main aria-live="polite"></main>
+    <footer>
+      <span id="num"></span>
+      <nav></nav>
+      <button id="back" aria-label="Previous"></button>
+      <button id="next" aria-label="Next"></button>
+    </footer>
+    <section id="welcome" hidden>
+      <small>Rewind</small>
+      <h1>Your year<br />in motion<em>.</em></h1>
+      <form
+        method="post"
+        id="login"
+        action="../Users/AuthenticateByName"
+        autocomplete="on"
+      >
+        <label for="username">Username</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+        />
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          enterkeyhint="go"
+        />
+        <p role="alert"></p>
+        <button class="cta" type="submit">Sign in →</button>
+      </form>
+    </section>
+    <script src="app.js?v=8e82df47c2e15c"></script>
+  </body>
+</html>

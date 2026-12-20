@@ -1,0 +1,37 @@
+<div id="rewindSettings" data-role="page" class="page type-interior pluginConfigurationPage" data-controller="__plugin/RewindSettingsJs">
+  <div data-role="content">
+    <div class="content-primary">
+      <form class="rewind-form" style="max-width:42em">
+        <h2>Rewind</h2>
+        <p>Each viewer signs in to see their own year in Emby. Share this link with your users.</p>
+        <p><a class="button-link rewind-link" rel="noopener noreferrer" target="_blank" style="overflow-wrap:anywhere"></a></p>
+        <div class="inputContainer">
+          <label>Public server address override (optional)
+            <input is="emby-input" name="address" type="url" placeholder="https://media.example.org/base">
+          </label>
+          <div class="fieldDescription">Include your reverse proxy base path. Leave blank to use Emby's remote address or this browser's server address.</div>
+        </div>
+        <h3>Annual publication date</h3>
+        <div class="checkboxContainer">
+          <label><input is="emby-checkbox" type="checkbox" name="automatic"><span>Enable automatic generation</span></label>
+        </div>
+        <p>Publish the current calendar year at 03:00 server time. Until then, viewers see last year's edition. February 29 becomes February 28 in non-leap years.</p>
+        <div style="display:flex;gap:2em">
+          <div class="inputContainer"><label>Month (1–12)<input is="emby-input" name="month" type="number" min="1" max="12" required></label></div>
+          <div class="inputContainer"><label>Day<input is="emby-input" name="day" type="number" min="1" max="31" required></label></div>
+        </div>
+        <p>Automatic checks run at startup and daily. Pausing checks keeps existing recaps available.</p>
+        <button is="emby-button" type="submit" class="raised button-submit block" disabled>Save settings</button>
+        <p role="status" aria-live="polite"></p>
+        <h3>Generation history</h3>
+        <dl style="display:grid;grid-template-columns:auto 1fr;gap:.75em 1em">
+          <dt>Last generation</dt><dd class="rewind-last" style="margin:0">Loading…</dd>
+          <dt>Generated recaps</dt><dd class="rewind-count" style="margin:0">Loading…</dd>
+        </dl>
+        <p>Regenerate the published edition from Playback Reporting, even when automatic generation is off. Save any changes to the publication date first.</p>
+        <button is="emby-button" type="button" class="raised block rewind-regenerate" disabled>Regenerate all recaps now</button>
+        <p class="rewind-activity" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</div>

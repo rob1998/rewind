@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>1.0.0.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Settings.html" LogicalName="Rewind.Settings.html" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Jellyfin.Controller" Version="12.4.0" ExcludeAssets="runtime" />
+    <PackageReference Include="Jellyfin.Model" Version="12.4.0" ExcludeAssets="runtime" />
+    <Compile Include="../Core/*.cs" />
+    <EmbeddedResource Include="../Web/index.html;../Web/style.css;../Web/app.js" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
