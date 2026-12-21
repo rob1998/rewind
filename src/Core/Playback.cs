@@ -143,6 +143,15 @@ namespace Rewind
                     series.ToString(CultureInfo.InvariantCulture) : p.Id;
             }
 
+            // Re-imports can invalidate historical episode IDs. Only recover a
+            // series when the complete logged show name is unambiguous.
+            var missing=plays.Where(p=>!p.Movie && p.Source==null && p.Group!=p.Title).ToLookup(p=>p.Group);
+            if (missing.Count>0 && columns.Contains("Type") && columns.Contains("Name"))
+            {
+                foreach(var row in Rows("SELECT Name,min(Id) FROM MediaItems WHERE Type=6 GROUP BY Name HAVING count(*)=1",2,token))
+                    if (long.TryParse(row[1],out var id) && id>0)
+                        foreach(var p in missing[row[0]]) p.Source=id.ToString(CultureInfo.InvariantCulture);
+            }
             var links = new List<string[]>();
             foreach(var ids in Batches(plays.Select(p=>p.Source).Where(id=>id!=null).Distinct()))
                 links.AddRange(Rows($@"SELECT l.ItemId,CASE l.Type WHEN 2 THEN 'genres' ELSE 'studios' END,m.Id,m.Name
@@ -225,18 +234,19 @@ namespace Rewind
             var dates=plays.GroupBy(p=>p.Start.Date).OrderBy(g=>g.Key).ToList();
             int streak=0, run=0;
             DateTime? previous=null;
+            var streakEnd=dates[0].Key;
             foreach(var day in dates)
             {
                 run=previous.HasValue && (day.Key-previous.Value).Days==1 ? run+1 : 1;
-                streak=Math.Max(streak,run);
+                if (run>streak) { streak=run; streakEnd=day.Key; }
                 previous=day.Key;
             }
             var peak=dates.OrderByDescending(g=>g.Sum(p=>p.Seconds)).First();
             var months=Enumerable.Range(1,12).Select(m=>plays.Where(p=>p.Start.Month==m).ToList()).ToList();
-            var titles=plays.GroupBy(p=>p.Title).Select(g=>new {
-                title=g.Key, seconds=g.Sum(p=>p.Seconds), plays=g.Count(), id=g.First().PosterId
+            var titles=plays.GroupBy(p=>new {p.Title,p.Id}).Select(g=>new {
+                title=g.Key.Title, seconds=g.Sum(p=>p.Seconds), plays=g.Count(), id=g.First().PosterId
             }).OrderByDescending(t=>t.seconds).ThenBy(t=>t.title,StringComparer.Ordinal).ToList();
-            var groups=plays.GroupBy(p=>new {p.Group,p.Movie}).Select(g=>new {
+            var groups=plays.GroupBy(p=>new {p.Group,p.Movie,source=p.Movie?p.Id:p.Source}).Select(g=>new {
                 title=g.Key.Group, movie=g.Key.Movie, seconds=g.Sum(p=>p.Seconds), plays=g.Count(),
                 episodes=g.Select(p=>p.Id==""?p.Title:p.Id).Distinct().Count(),
                 id=g.Key.Movie ? g.First().Id : g.Select(p=>p.Source).FirstOrDefault(id=>id!=null)
@@ -261,13 +271,19 @@ namespace Rewind
             var comparison=population>=10 ? new {
                 rank=1+int.Parse(peers[1]),tied=int.Parse(peers[2])>0
             } : null;
+            var winners=months.Select(m=>m.GroupBy(p=>new {p.Group,p.Movie,p.Source})
+                .OrderByDescending(g=>g.Sum(p=>p.Seconds)).ThenBy(g=>g.Key.Group,StringComparer.Ordinal)
+                .FirstOrDefault()?.First()).ToArray();
             return new {
                 fastestPremiere,fastestLibrary,comparison,
                 actors=credits?["actors"], studios=credits?["studios"], genres=credits?["genres"],
                 name,year,minutes=Min(watched),plays=plays.Count,days=dates.Count,streak,
+                streakEnd=streakEnd.ToString("yyyy-MM-dd",CultureInfo.InvariantCulture),
                 months=months.Select(m=>Min(m.Sum(p=>p.Seconds))).ToArray(),
                 hours=Enumerable.Range(0,24).Select(h=>plays.Count(p=>p.Start.Hour==h)).ToArray(),
-                monthlyWinners=months.Select(m=>m.GroupBy(p=>p.Group).OrderByDescending(g=>g.Sum(p=>p.Seconds)).ThenBy(g=>g.Key,StringComparer.Ordinal).FirstOrDefault()?.Key).ToArray(),
+                monthlyWinners=winners.Select(p=>p?.Group).ToArray(),
+                monthlyPosterIds=winners.Select(p=>p?.PosterId).ToArray(),
+                firstPosterId=plays.First().PosterId,lastPosterId=plays.Last().PosterId,
                 first=plays.First().Title,last=plays.Last().Title,movies=plays.Count(p=>p.Movie),episodes=plays.Count(p=>!p.Movie),unique=titles.Count,
                 busiestDay=new {date=peak.Key.ToString("yyyy-MM-dd",CultureInfo.InvariantCulture),minutes=Min(peak.Sum(p=>p.Seconds)),plays=peak.Count()},
                 top=titles.Take(5).Select(t=>new {t.title,t.plays,t.id,minutes=Min(t.seconds)}).ToArray(),

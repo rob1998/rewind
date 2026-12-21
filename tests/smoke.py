@@ -7,6 +7,8 @@ with tempfile.TemporaryDirectory() as folder:
         'playback_reporting': """
         create table PlaybackActivity(UserId, DateCreated, ItemName, ItemType, ItemId, PlayDuration, PauseDuration);
         insert into PlaybackActivity values
+        (9,'2023-01-01 10:00','Series - s08e01 - Premiere','Episode',901,180,0),
+        (9,'2023-01-02 10:00','Remake - s01e01 - Pilot','Episode',902,180,0),
         ('12345678111122223333444444444444','2026-01-01 17:00','Series - s01e02 - Two','Episode',2,200,20),
         ('12345678-1111-2222-3333-444444444444','2025-01-02 12:00','Series - s01e02 - Two','Episode',2,120,0),
         (9,'2025-01-02 13:00','Series - s01e02 - Two','Episode',2,120,0),
@@ -51,6 +53,9 @@ with tempfile.TemporaryDirectory() as folder:
         'library': """
         create table MediaItems(Id,SeriesId,Name);
         insert into MediaItems values(6,25,'Three'),(1,0,'Film'),(2,25,'Two'),(25,0,'Series'),(3,0,'Actor'),(4,0,'Genre'),(5,0,'Studio');
+        alter table MediaItems add column Type integer;
+        update MediaItems set Type=6 where Id=25;
+        insert into MediaItems values(26,0,'Remake',6),(27,0,'Remake',6);
         alter table MediaItems add column PremiereDate integer default 1767225600;
         alter table MediaItems add column DateCreated integer default 1767225600;
         create table ItemLinks2(ItemId,Type,LinkedId);

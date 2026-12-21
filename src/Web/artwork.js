@@ -23,13 +23,16 @@ export async function fetchArt(d, options) {
       Math.ceil(window.innerWidth * 0.48 * (window.devicePixelRatio || 1)),
     ),
   );
+  const studios = new Set((d.studios || []).slice(0, 5).map(x => String(x.id)));
   const primary = new Set(
-    [...entries(d), ...(d.actors || [])]
+    [...entries(d), ...(d.actors || []),
+      ...(d.studios || []).slice(0, 5).map(s => ({ id: s.posterIds?.[0] })), ...Array.from(studios, id => ({ id })),
+      ...[d.firstPosterId, d.lastPosterId, ...(d.monthlyPosterIds || [])].map(id => ({ id }))]
       .map((x) => String(x?.id))
       .filter((id) => /^(?:\d+|[a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i.test(id)),
   );
   // Give each category a first choice before requesting secondary posters.
-  const groups = [d.genres, d.studios, d.actors].flat();
+  const groups = d.actors || [];
   const related = new Set();
   for (let index = 0; index < 3 && related.size < 15; index++) {
     for (const group of groups) {
@@ -38,32 +41,37 @@ export async function fetchArt(d, options) {
       if (related.size === 15) break;
     }
   }
-  const ids = [...primary, ...related].slice(0, 40);
+  const ids = [...primary, ...related].slice(0, 56);
   const signal = AbortSignal.timeout(12000);
   async function worker() {
     while (ids.length && !signal.aborted) {
       const id = ids.shift();
-      try {
-        const res = await fetch(
-          `../Items/${id}/Images/Primary?MaxWidth=${width}&Quality=94`,
-          { ...options, signal },
-        );
-        if (
-          res.ok &&
-          /^image\/(jpeg|webp|png)/.test(res.headers.get("content-type"))
-        ) {
-          const url = URL.createObjectURL(await res.blob());
-          const image = new Image();
-          image.src = url;
-          try {
-            await image.decode();
-            if (image.naturalWidth >= image.naturalHeight) throw Error();
-            urls.set(id, url);
-          } catch {
-            URL.revokeObjectURL(url);
+      const types = studios.has(id) ? ["Logo", "Thumb", "Primary"] : ["Primary"];
+      for (const type of types) {
+        if (signal.aborted) break;
+        try {
+          const res = await fetch(
+            `../Items/${id}/Images/${type}?MaxWidth=${width}&Quality=94`,
+            { ...options, signal },
+          );
+          if (
+            res.ok &&
+            /^image\/(jpeg|webp|png)/.test(res.headers.get("content-type"))
+          ) {
+            const url = URL.createObjectURL(await res.blob());
+            const image = new Image();
+            image.src = url;
+            try {
+              await image.decode();
+              if (!studios.has(id) && image.naturalWidth >= image.naturalHeight) throw Error();
+              urls.set(id, url);
+              break;
+            } catch {
+              URL.revokeObjectURL(url);
+            }
           }
-        }
-      } catch {}
+        } catch {}
+      }
     }
   }
   await Promise.all(Array.from({ length: 4 }, worker));
@@ -83,18 +91,19 @@ export function renderArt(d, focus, i, count = 3) {
   }
   for (const x of focus) {
     if (!x?.title) continue;
-    const direct = src(x) || src(pool.find((y) => y.title === x.title) || x);
+    // A named slide must never borrow another title's artwork.
+    // Older snapshots without IDs use a title card until regenerated.
+    const direct = x.posterIds && !d.actors?.includes(x) ? null : src(x);
     const related = (x.posterIds || []).map((id) => urls.get(String(id)));
-    add(direct || related.find((url) => url && !unique.has(url)), x.title);
+    const url = direct || related.find((u) => u && !unique.has(u));
+    if (url) add(url, x.title);
+    else if (unique.size < limit) unique.set(x, { title: x.title });
   }
-  for (const x of focus)
-    for (const id of x?.posterIds || []) add(urls.get(String(id)), x.title);
-  for (const x of [...cards.slice(start), ...cards.slice(0, start)])
-    add(src(x), x.title);
-  if (!unique.size) {
-    for (const x of [...focus, ...pool]) {
-      if (x?.title) unique.set(x.title, { title: x.title });
-      if (unique.size === limit) break;
+  if (!focus.length) {
+    for (const x of [...cards.slice(start), ...cards.slice(0, start)])
+      add(src(x), x.title);
+    if (!unique.size) {
+      for (const x of pool.slice(0, limit)) unique.set(x, { title: x.title });
     }
   }
   host.replaceChildren();
@@ -110,3 +119,5 @@ export function renderArt(d, focus, i, count = 3) {
     host.append(el);
   });
 }
+
+export const studioImage = id => urls.get(String(id));

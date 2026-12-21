@@ -1,3 +1,4 @@
+import { renderStats } from "./stats.js";
 import { renderArt, fetchArt, clearArt } from "./artwork.js";
 const $ = (s) => document.querySelector(s),
   main = $("main"),
@@ -84,10 +85,7 @@ function show(i) {
     [
       "Watch time",
       "<em>" + fmt(minutes) + "</em><br>minutes.",
-      fmt(plays) +
-        " plays. That’s about " +
-        (minutes / 1440).toFixed(1) +
-        " days of screen time.",
+      fmt(plays) + " plays across " + fmt(days) + (days === 1 ? " day." : " days."),
     ],
     [
       "Most watched",
@@ -179,6 +177,7 @@ function show(i) {
             "</button>",
         )
         .join(""),
+      choices,
     ]);
   }
   stories.push([
@@ -204,7 +203,6 @@ function show(i) {
         " episode sessions and " +
         fmt(data.movies) +
         " movie sessions.",
-      '<div class="mix"><div></div></div>',
     ]);
   if (data.repeat)
     stories.push([
@@ -266,7 +264,7 @@ function show(i) {
           )
           .join("") +
         "</ol>",
-      list.filter((x) => x.id || key === "topMovies" || key === "topShows"),
+      list,
     ]);
   }
   stories.splice(
@@ -397,8 +395,6 @@ function show(i) {
     el.style.height = Math.max(1, months[j] / Math.max(1, months[month]) * 100) + "%";
     if (j === month) el.style.background = "var(--accent)";
   });
-  const mix = main.querySelector(".mix > div");
-  if (mix) mix.style.width = (100 * data.episodes) / Math.max(1, plays) + "%";
   $("main .cta").onclick = () => show((i + 1) % slides.length);
   $("#num").textContent = pad(i + 1) + " / " + pad(slides.length);
   const guesses = main.querySelectorAll(".guess");
@@ -428,6 +424,7 @@ function show(i) {
     const month = new Date(2020, j).toLocaleString("en", { month: "long" });
     el.setAttribute("aria-label", month);
     el.onclick = () => {
+      renderArt(data, [{ title: data.monthlyWinners[j], id: data.monthlyPosterIds?.[j] }], i);
       main.querySelector("p").textContent =
         month +
         " • " +
@@ -512,14 +509,14 @@ function show(i) {
   const focus =
     slides[i][4] ||
     {
-      "Opening scene": [{ title: data.first }],
-      "Latest scene": [{ title: data.last }],
+      "Opening scene": [{ title: data.first, id: data.firstPosterId }],
+      "Latest scene": [{ title: data.last, id: data.lastPosterId }],
       "Most watched": [winner],
       "Most starts": [data.repeat],
-      "Your rhythm": [{ title: data.monthlyWinners?.[month] }],
+      "Your rhythm": [{ title: data.monthlyWinners?.[month], id: data.monthlyPosterIds?.[month] }],
     }[label] ||
     [];
-  renderArt(
+  if (!renderStats(data, label, hour)) renderArt(
     data,
     scene === "finale" ? f : focus,
     i,

@@ -321,17 +321,6 @@ h1.compact {
 .guess + .cta {
   margin-top: 10px;
 }
-.mix {
-  height: 20px;
-  background: #a889fa;
-  border-radius: 20px;
-  overflow: hidden;
-  margin-bottom: 32px;
-}
-.mix div {
-  background: var(--accent);
-  height: 100%;
-}
 .chart [role="button"] {
   cursor: pointer;
 }
@@ -729,4 +718,127 @@ body:not(.paused) .guess:disabled[data-win="true"] {
 }
 .ticket:nth-child(3) {
   background: repeating-linear-gradient(45deg,#9155ff 0 5%,#181234 5% 7%);
+}
+
+.stat {
+  position: absolute;
+  left: 72%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(34vw, 58svh);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border-radius: 50%;
+  background: radial-gradient(#ab90ff21, transparent 70%);
+  box-shadow: 0 0 15vw #9872ff1f;
+}
+.stat > * { grid-area: 1 / 1; }
+.orbit {
+  position: absolute;
+  border-radius: 50%;
+  mask: radial-gradient(closest-side, transparent 92%, black 92.5%);
+}
+main li::marker { color: var(--genre, inherit); }
+.caption { width: 45%; font-size: 7cqw; font-weight: 800; overflow-wrap: anywhere; }
+.value { font-size: 13cqw; font-weight: 800; letter-spacing: -.06em; }
+.unit, .note { position: absolute; top: 61%; font: bold 4cqw monospace; text-transform: uppercase; }
+.note { top: 83%; color: #d4ff42; }
+.arm { position: absolute; inset: 0; }
+.arm i { display: block; margin: auto; border-radius: 1cqw; }
+.days { width: 65%; display: grid; gap: 1cqw; }
+.days i { aspect-ratio: 1; border-radius: 25%; background: #d4ff42; }
+.stat.studios { left: 28%; display: flex; flex-direction: column; justify-content: center; gap: 4%; }
+.studio {
+  width: 95%;
+  height: 25%;
+  display: grid;
+  place-items: center;
+  font-size: 6cqw;
+  font-weight: 850;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  background: #ffffff09 center / contain no-repeat;
+  border-block: 1px solid #ffffff25;
+}
+.studio:first-child { font-size: 10cqw; color: #d4ff42; }
+.stat.rays {
+  left: 50%;
+  width: 105vmax;
+  background: repeating-conic-gradient(#d4ff4226 0 1deg, transparent 1deg 6deg);
+  mask: radial-gradient(closest-side, transparent 28%, black 65%, transparent);
+}
+@media (max-width: 750px) {
+  .stat:not(.rays) { left: 50%; top: 23svh; width: min(48vw, 24svh); }
+}
+.dial, .meridiem {
+  position: absolute;
+  translate: -50% -50%;
+  font-size: 6cqw;
+  font-weight: 800;
+}
+.meridiem { top: 50%; font: bold 4cqw monospace; color: #ae92ff; }
+.hand {
+  position: absolute;
+  bottom: 50%;
+  width: 1.8%;
+  height: 32%;
+  border-radius: 2cqw;
+  background: white;
+  transform-origin: bottom center;
+}
+.hand.hour { height: 24%; width: 3%; background: #d4ff42; }
+.pin { width: 6%; aspect-ratio: 1; border-radius: 50%; background: white; z-index: 1; }
+@keyframes sweep { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .sweep { animation: sweep 3s linear infinite; }
+  .hour.sweep { animation-duration: 36s; }
+  body.paused .sweep { animation-play-state: paused; }
+}
+.stat.calendar {
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: 1.4fr repeat(7, 1fr);
+  border-radius: 8%;
+  background: #ae92ff10;
+  padding: 1.5%;
+  box-sizing: border-box;
+}
+.calendar > * { grid-area: auto; font-size: 5cqw; font-weight: 700; }
+.calendar .month { grid-column: 1 / -1; font-size: 7cqw; }
+.calendar .weekday { color: #ae92ff; font: bold 4cqw monospace; }
+.calendar .best {
+  display: grid;
+  place-items: center;
+  width: 11cqw;
+  aspect-ratio: 1;
+  background: #d4ff42;
+  color: #121020;
+  border-radius: 50%;
+}
+.stat.leaders {
+  left: 28%;
+  width: min(41vw, 75svh);
+  display: flex;
+  justify-content: center;
+  gap: 3%;
+  background: none;
+  box-shadow: none;
+}
+.leader {
+  width: 31%;
+  padding-top: 49%;
+  align-self: flex-start;
+  margin-top: 18%;
+  background: top center / 100% auto no-repeat;
+  border-radius: 2cqw;
+  font-size: 3.2cqw;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.leader:only-child { width: 46%; padding-top: 72%; margin-top: 8%; }
+@media (max-width: 750px) {
+  .stat.leaders { left: 50%; width: min(76vw, 34svh); }
+  .leader { font-size: 4cqw; }
 }

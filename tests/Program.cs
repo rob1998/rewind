@@ -13,7 +13,14 @@ Check(Publication.Season(new DateTime(2027, 1, 1), 12, 1) == 2026);
 Check(Publication.Season(new DateTime(2027, 2, 28, 3, 0, 0), 2, 29) == 2027);
 using var db=new Playback(Path.Combine(root,"playback_reporting.db"));
 using var lib=new Playback(Path.Combine(root,"library.db"));
+var missing=JsonSerializer.SerializeToElement(db.Generate(id,9,"Test",2023,default,lib));
+Check(missing.GetProperty("firstPosterId").GetString()=="25");
+Check(missing.GetProperty("lastPosterId").GetString()=="902");
+Check(missing.GetProperty("streakEnd").GetString()=="2023-01-02");
 var result=JsonSerializer.SerializeToElement(db.Generate(id,9,"Test",2026,default,lib));
+Check(result.GetProperty("firstPosterId").GetString()=="25");
+Check(result.GetProperty("lastPosterId").GetString()=="1");
+Check(result.GetProperty("monthlyPosterIds")[0].GetString()=="25");
 Check(result.GetProperty("minutes").GetInt32()==5);
 Check(result.GetProperty("plays").GetInt32()==2);
 Check(result.GetProperty("streak").GetInt32()==2);
@@ -70,6 +77,8 @@ try {
     throw new Exception("Cancellation ignored");
 } catch (OperationCanceledException) {}
 var rich = JsonSerializer.SerializeToElement(jellyfin.Generate(id,0,"Test",2026,default,metadata:new TestMetadata()));
+Check(rich.GetProperty("firstPosterId").GetString()==TestMetadata.Series);
+Check(rich.GetProperty("monthlyPosterIds")[11].GetString()==TestMetadata.Series);
 Check(rich.GetProperty("topShows")[0].GetProperty("id").GetString()==TestMetadata.Series);
 Check(rich.GetProperty("actors")[0].GetProperty("titles").GetInt32()==1);
 Check(rich.GetProperty("actors")[0].GetProperty("minutes").GetInt32()==5);

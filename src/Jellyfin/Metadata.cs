@@ -22,6 +22,7 @@ internal sealed class Metadata(ILibraryManager library) : Playback.IMetadata
 
     public void Populate(IEnumerable<Playback.Play> plays, List<string[]> links, CancellationToken token)
     {
+        var studioIds = new Dictionary<string, string>();
         var seen = new HashSet<Guid>();
         foreach (var group in plays.GroupBy(p => p.Id))
         {
@@ -44,7 +45,15 @@ internal sealed class Metadata(ILibraryManager library) : Playback.IMetadata
             foreach (var genre in source.Genres)
                 links.Add([sourceId, "genres", "", genre]);
             foreach (var studio in source.Studios)
-                links.Add([sourceId, "studios", "", studio]);
+            {
+                if (string.IsNullOrWhiteSpace(studio)) continue;
+                if (!studioIds.TryGetValue(studio, out var studioId))
+                {
+                    studioId = library.GetStudio(studio)?.Id.ToString("N") ?? "";
+                    studioIds[studio] = studioId;
+                }
+                links.Add([sourceId, "studios", studioId, studio]);
+            }
             foreach (var person in library.GetPeople(source))
             {
                 if (person.Type != PersonKind.Actor || string.IsNullOrWhiteSpace(person.Name)) continue;
